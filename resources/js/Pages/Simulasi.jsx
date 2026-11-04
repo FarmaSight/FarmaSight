@@ -1,5 +1,6 @@
 import { Badge, Card, KpiCard, num } from '@/Components/fs/ui';
 import FarmaSightLayout from '@/Layouts/FarmaSightLayout';
+import { useOnline } from '@/pwa/hooks';
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -74,6 +75,7 @@ export default function Simulasi({
 }) {
     const { errors } = usePage().props;
     const [busy, setBusy] = useState(false);
+    const online = useOnline();
     const run = () => router.post(route('simulasi.jalankan'), {}, { onStart: () => setBusy(true), onFinish: () => setBusy(false) });
 
     return (
@@ -139,7 +141,7 @@ export default function Simulasi({
                         </p>
                     )}
                     <div className="fs-btns">
-                        <button type="button" className="fs-btn" onClick={run} disabled={busy}>
+                        <button type="button" className="fs-btn" onClick={run} disabled={busy || !online} title={online ? undefined : 'Butuh koneksi internet'}>
                             {busy ? 'Menjalankan backtest…' : hasRun ? 'Jalankan ulang backtest' : 'Jalankan backtest'}
                         </button>
                     </div>

@@ -223,3 +223,20 @@ button.fs-btn { border: 0; cursor: pointer; font-family: inherit; }
 .fs-mini th:first-child, .fs-mini td:first-child { text-align: left; }
 .fs-mini th { font-size: 12px; color: var(--muted); font-weight: 600; }
 @media (max-width: 700px) { .fs-tiles--2 { grid-template-columns: 1fr; } }
+
+/* ===== PWA: status offline, pembaruan, tombol pasang ===== */
+.fs-pwa { position: fixed; left: 0; right: 0; bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    z-index: 40; pointer-events: none; padding: 0 12px; }
+.fs-pwa > * { pointer-events: auto; }
+.fs-pwa__bar { width: 100%; max-width: 680px; border-radius: 10px; padding: 10px 14px; font-size: 13px; line-height: 1.5;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .18); display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.fs-pwa__bar--off { background: #fdefd9; color: #7a3e06; border: 1px solid #e9b36a; }
+.fs-pwa__bar--update { background: #12372f; color: #fff; }
+.fs-pwa__bar--ok { background: #ddf0ea; color: #0b5f55; justify-content: center; }
+.fs-pwa__btn { background: #0f6e62; color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; min-height: 36px; }
+.fs-pwa__bar--update .fs-pwa__btn { background: #fff; color: #12372f; }
+.fs-pwa__btn--quiet, .fs-pwa__bar--update .fs-pwa__btn--quiet { background: transparent; color: inherit; border: 1px solid currentColor; }
+.fs-pwa__install { background: #fff; color: var(--brand-dark); border: 1px solid #cdd8d3; border-radius: 999px; padding: 8px 18px; font: inherit;
+    font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, .15); min-height: 40px; }
+.fs-pwa button:focus-visible { outline: 3px solid #2f8f7d; outline-offset: 2px; }
+@media (display-mode: standalone) { .fs-top { padding-top: max(18px, env(safe-area-inset-top)); } }

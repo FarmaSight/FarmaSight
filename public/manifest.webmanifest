@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "FarmaSight",
+  "short_name": "FarmaSight",
+  "description": "Peringatan dini kekosongan obat dan saran pemesanan untuk fasilitas kesehatan tingkat pertama.",
+  "lang": "id",
+  "start_url": "/ringkasan",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#12372f",
+  "background_color": "#f4f7f5",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

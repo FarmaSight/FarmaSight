@@ -1,11 +1,16 @@
 import { Badge, Card, EmptyCard, ForecastChart, RiskPill, Tile, num } from '@/Components/fs/ui';
 import FarmaSightLayout from '@/Layouts/FarmaSightLayout';
+import { useOnline, useStaleInfo } from '@/pwa/hooks';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
 const fmtDate = (iso) => new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
 function DecisionPanel({ drug, suggestion }) {
+    const online = useOnline();
+    const { stale } = useStaleInfo();
+    // Keputusan atas data usang atau tanpa koneksi tidak boleh dicatat: stok bisa sudah berubah.
+    const blocked = !online || stale;
     const [mode, setMode] = useState('idle'); // idle | adjust | dismiss
     const form = useForm({ action: '', final_quantity: '', reason: '' });
 
@@ -26,11 +31,17 @@ function DecisionPanel({ drug, suggestion }) {
         <>
             {mode === 'idle' && (
                 <div className="fs-btns">
-                    <button type="button" className="fs-btn" disabled={form.processing || !suggestion.shouldReorder}
+                    <button type="button" className="fs-btn" disabled={blocked || form.processing || !suggestion.shouldReorder}
                         onClick={() => send('approved')}>Setujui saran</button>
-                    <button type="button" className="fs-btn fs-btn--ghost" onClick={() => setMode('adjust')}>Ubah jumlah</button>
-                    <button type="button" className="fs-btn fs-btn--ghost" onClick={() => setMode('dismiss')}>Abaikan</button>
+                    <button type="button" className="fs-btn fs-btn--ghost" disabled={blocked} onClick={() => setMode('adjust')}>Ubah jumlah</button>
+                    <button type="button" className="fs-btn fs-btn--ghost" disabled={blocked} onClick={() => setMode('dismiss')}>Abaikan</button>
                 </div>
+            )}
+            {blocked && (
+                <p className="fs-warnline" role="status">
+                    {!online ? 'Anda offline: keputusan tidak dapat dicatat. Sambungkan lalu coba lagi.'
+                        : 'Data yang tampil adalah salinan tersimpan. Muat ulang dulu sebelum mencatat keputusan.'}
+                </p>
             )}
             {form.errors.action && <div className="fs-error" role="alert">{form.errors.action}</div>}
 
@@ -52,7 +63,7 @@ function DecisionPanel({ drug, suggestion }) {
                         {form.errors.reason && <div className="fs-error" role="alert">{form.errors.reason}</div>}
                     </div>
                     <div className="fs-btns">
-                        <button type="button" className="fs-btn" disabled={form.processing}
+                        <button type="button" className="fs-btn" disabled={blocked || form.processing}
                             onClick={() => send(mode === 'adjust' ? 'adjusted' : 'dismissed')}>
                             {mode === 'adjust' ? 'Simpan perubahan' : 'Simpan keputusan'}
                         </button>

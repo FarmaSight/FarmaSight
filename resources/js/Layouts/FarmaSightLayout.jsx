@@ -1,6 +1,8 @@
 import '../../css/farmasight.css';
 import { Badge } from '@/Components/fs/ui';
-import { Link, usePage } from '@inertiajs/react';
+import PwaManager from '@/Components/fs/PwaManager';
+import { clearLocalUserCaches } from '@/pwa/hooks';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 const NAV = [
@@ -55,7 +57,7 @@ export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isD
                     {auth?.user && (
                         <div className="fs-user">
                             <span>{auth.user.name}</span>
-                            <Link href={route('logout')} method="post" as="button">Keluar</Link>
+                            <button type="button" onClick={async () => { await clearLocalUserCaches(); router.post(route('logout')); }}>Keluar</button>
                         </div>
                     )}
                 </div>
@@ -78,6 +80,7 @@ export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isD
                 </header>
                 <main className="fs-content">{children}</main>
             </div>
+            <PwaManager />
         </div>
     );
 }

@@ -7,14 +7,14 @@ use PHPUnit\Framework\TestCase;
 
 class RingkasanPresenterTest extends TestCase
 {
-    private function getExpectedResult(): array
+    private function result(): array
     {
         return json_decode(file_get_contents(__DIR__.'/../Fixtures/predictions.json'), true);
     }
 
     public function test_kpis_match_ai_summary(): void
     {
-        $r = $this->getExpectedResult();
+        $r = $this->result();
         $out = RingkasanPresenter::make($r, fn () => [100, 110, 120]);
         $k = array_column($out['kpis'], 'value', 'key');
 
@@ -26,7 +26,7 @@ class RingkasanPresenterTest extends TestCase
 
     public function test_priority_is_top_risk_drug_with_headline(): void
     {
-        $r = $this->getExpectedResult();
+        $r = $this->result();
         $out = RingkasanPresenter::make($r, fn () => []);
         $top = $r['predictions'][0];
 
@@ -38,7 +38,7 @@ class RingkasanPresenterTest extends TestCase
 
     public function test_pattern_labels_and_review_list(): void
     {
-        $out = RingkasanPresenter::make($this->getExpectedResult(), fn () => [10.4, 20.6, 30]);
+        $out = RingkasanPresenter::make($this->result(), fn () => [10.4, 20.6, 30]);
 
         $this->assertSame(['W1', 'W2', 'W3'], array_column($out['pattern']['weeks'], 'label'));
         $this->assertSame([10, 21, 30], array_column($out['pattern']['weeks'], 'value'));
@@ -48,7 +48,7 @@ class RingkasanPresenterTest extends TestCase
 
     public function test_no_priority_when_nothing_at_risk(): void
     {
-        $r = $this->getExpectedResult();
+        $r = $this->result();
         $r['predictions'] = array_values(array_filter($r['predictions'], fn ($p) => $p['risk'] === 'rendah'));
         $out = RingkasanPresenter::make($r, fn () => []);
 
