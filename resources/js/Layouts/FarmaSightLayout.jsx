@@ -1,29 +1,54 @@
 import '../../css/farmasight.css';
-import { Badge } from '@/Components/fs/ui';
 import PwaManager from '@/Components/fs/PwaManager';
+import { Badge } from '@/Components/fs/ui';
 import { clearLocalUserCaches } from '@/pwa/hooks';
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
-const NAV = [
-    ['ringkasan', 'Ringkasan'],
-    ['prediksi', 'Prediksi obat'],
-    ['cuaca', 'Peringatan cuaca'],
-    ['pemesanan', 'Saran pemesanan'],
-    ['keterkaitan', 'Keterkaitan obat'],
-    ['simulasi', 'Simulasi dampak'],
+const GROUPS = [
+    ['ANALITIK', [
+        ['ringkasan', 'Ringkasan'],
+        ['prediksi', 'Prediksi obat'],
+        ['cuaca', 'Peringatan cuaca'],
+        ['pemesanan', 'Saran pemesanan'],
+        ['keterkaitan', 'Keterkaitan obat'],
+        ['simulasi', 'Simulasi dampak'],
+    ]],
+    ['STOK', [
+        ['obat.index', 'Daftar obat', 'obat*'],
+        ['stok.pemakaian', 'Catat pemakaian'],
+        ['stok.terima', 'Terima stok'],
+        ['stok.penyesuaian', 'Opname / penyesuaian'],
+        ['pesanan.index', 'Pesanan berjalan'],
+        ['stok.riwayat', 'Riwayat transaksi'],
+    ]],
+    ['ADMIN', [
+        ['impor.index', 'Impor data CSV'],
+        ['pengaturan', 'Pengaturan & integrasi'],
+        ['pengguna.index', 'Pengguna'],
+    ], true],
 ];
 
-export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isDemo = true, children }) {
-    const { auth } = usePage().props;
+export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isDemo = false, children }) {
+    const { auth, flash, isAdmin } = usePage().props;
     const [open, setOpen] = useState(false);
+    const [msg, setMsg] = useState(null);
 
     useEffect(() => {
         const onKey = (e) => e.key === 'Escape' && setOpen(false);
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, []);
+    useEffect(() => {
+        if (flash?.success || flash?.error) {
+            setMsg(flash);
+            const t = setTimeout(() => setMsg(null), 8000);
+            return () => clearTimeout(t);
+        }
+        return undefined;
+    }, [flash?.success, flash?.error]);
 
+    let n = 0;
     return (
         <div className="fs-app">
             <aside className={`fs-side${open ? ' is-open' : ''}`} id="fs-sidebar">
@@ -35,28 +60,30 @@ export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isD
                     </div>
                 </div>
 
-                <div className="fs-side__label">WORKSPACE</div>
-                <nav className="fs-nav" aria-label="Menu utama">
-                    {NAV.map(([name, label], i) => (
-                        <Link
-                            key={name}
-                            href={route(name)}
-                            aria-current={route().current(name) ? 'page' : undefined}
-                            onClick={() => setOpen(false)}
-                        >
-                            <span className="fs-nav__no">{String(i + 1).padStart(2, '0')}</span>
-                            {label}
-                        </Link>
+                <nav className="fs-nav fs-nav--tight" aria-label="Menu utama" style={{ overflowY: 'auto' }}>
+                    {GROUPS.filter(([, , adminOnly]) => !adminOnly || isAdmin).map(([title, items]) => (
+                        <div key={title}>
+                            <div className="fs-nav__group">{title}</div>
+                            {items.map(([name, label, pattern]) => {
+                                n += 1;
+                                return (
+                                    <Link key={name} href={route(name)} onClick={() => setOpen(false)}
+                                        aria-current={route().current(pattern || name) ? 'page' : undefined}>
+                                        <span className="fs-nav__no">{String(n).padStart(2, '0')}</span>
+                                        {label}
+                                    </Link>
+                                );
+                            })}
+                        </div>
                     ))}
                 </nav>
 
                 <div className="fs-side__foot">
-                    {isDemo && <span className="fs-pill">MODE DEMO</span>}
+                    {isDemo && <span className="fs-pill">DATA CONTOH</span>}
                     <div>Tanpa identitas pasien</div>
-                    {isDemo && <div>Contoh data sintetis</div>}
                     {auth?.user && (
                         <div className="fs-user">
-                            <span>{auth.user.name}</span>
+                            <Link href={route('profile.edit')} style={{ color: '#fff', textDecoration: 'none' }}>{auth.user.name}</Link>
                             <button type="button" onClick={async () => { await clearLocalUserCaches(); router.post(route('logout')); }}>Keluar</button>
                         </div>
                     )}
@@ -66,19 +93,20 @@ export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isD
 
             <div className="fs-main">
                 <header className="fs-top">
-                    <button
-                        type="button" className="fs-menu-btn" aria-expanded={open} aria-controls="fs-sidebar"
-                        onClick={() => setOpen((v) => !v)}
-                    >
+                    <button type="button" className="fs-menu-btn" aria-expanded={open} aria-controls="fs-sidebar" onClick={() => setOpen((v) => !v)}>
                         Menu
                     </button>
                     <div style={{ flex: 1 }}>
                         <div className="fs-top__name">{facility}</div>
-                        {isDemo && <div className="fs-top__sub">Prototipe • belum terhubung ke sistem stok atau BMKG</div>}
+                        {isDemo && <div className="fs-top__sub">Berisi data contoh • hapus dengan <code>php artisan farmasight:clear-demo</code> sebelum memakai data asli</div>}
                     </div>
-                    {isDemo && <Badge tone="teal">Prototipe • data simulasi</Badge>}
+                    {isDemo && <Badge tone="orange">Data contoh</Badge>}
                 </header>
-                <main className="fs-content">{children}</main>
+                <main className="fs-content">
+                    {msg?.success && <div className="fs-flash fs-flash--ok" role="status">{msg.success}</div>}
+                    {msg?.error && <div className="fs-flash fs-flash--err" role="alert">{msg.error}</div>}
+                    {children}
+                </main>
             </div>
             <PwaManager />
         </div>

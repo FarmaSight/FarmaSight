@@ -1,6 +1,7 @@
 import { Badge, BarChart, Card, KpiCard, num } from '@/Components/fs/ui';
 import WeatherPopup from '@/Components/fs/WeatherPopup';
 import FarmaSightLayout from '@/Layouts/FarmaSightLayout';
+import { useAutoRefresh } from '@/pwa/hooks';
 import { Head, Link } from '@inertiajs/react';
 
 const RISK_TONE = { tinggi: 'red', sedang: 'orange', pantau: 'blue', rendah: 'teal' };
@@ -10,7 +11,8 @@ function EmptyState() {
         <Card className="fs-empty">
             <h2>Belum ada hasil prediksi</h2>
             <p className="fs-text">
-                Isi data obat lalu jalankan <code>php artisan farmasight:run-predictions</code>. Hasilnya akan muncul di sini.
+                Tambahkan obat lalu catat stok masuk dan pemakaian (atau impor riwayat CSV). Prediksi muncul otomatis setelah ada riwayat pemakaian minimal 8 minggu.
+                {' '}<Link className="fs-link" href={route('obat.index')}>Buka daftar obat →</Link>
             </p>
         </Card>
     );
@@ -22,7 +24,7 @@ function WeatherCard({ bmkg }) {
             <Card>
                 <Badge tone="blue">Sinyal cuaca</Badge>
                 <h2>Persiapan kebutuhan musiman</h2>
-                <p className="fs-text">Sumber yang direncanakan: data resmi BMKG. Belum terhubung.</p>
+                <p className="fs-text">Belum terhubung. Admin dapat mengisi kode wilayah di menu Pengaturan untuk mengaktifkan prakiraan BMKG.</p>
                 <hr className="fs-rule" />
                 <p className="fs-text">Saran awal • keputusan tetap pada petugas</p>
                 <Link className="fs-btn" href={route('cuaca')}>Tinjau peringatan</Link>
@@ -52,6 +54,7 @@ function WeatherCard({ bmkg }) {
 export default function Ringkasan({
     facility, isDemo, hasData, kpis = [], priority = null, pattern = null, review = [], horizonDays = 14, generatedAt = null, weatherAlert = null,
 }) {
+    const { lastAt } = useAutoRefresh(['kpis', 'priority', 'pattern', 'review', 'weatherAlert', 'generatedAt']);
     const updated = generatedAt
         ? new Date(generatedAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
         : null;
@@ -63,7 +66,7 @@ export default function Ringkasan({
             <h1 className="fs-h1">Ringkasan stok</h1>
             <p className="fs-lead">
                 Pantau risiko kekosongan sebelum mengganggu pelayanan resep.
-                {updated && ` Diperbarui ${updated}.`}
+                {updated && ` Diperbarui ${updated}.`} <span className="fs-live"><i />Langsung • cek {lastAt.toLocaleTimeString('id-ID', { timeStyle: 'short' })}</span>
             </p>
 
             {!hasData ? <EmptyState /> : (
@@ -109,7 +112,7 @@ export default function Ringkasan({
                             {pattern && pattern.weeks.length > 0 ? (
                                 <>
                                     <p className="fs-card__sub">
-                                        Pemakaian mingguan {pattern.drug} • {isDemo ? 'data sintetis' : 'data fasilitas'}
+                                        Pemakaian mingguan {pattern.drug} • {isDemo ? 'termasuk data contoh' : 'data fasilitas'}
                                     </p>
                                     <BarChart weeks={pattern.weeks} label={`Pemakaian mingguan ${pattern.drug}`} />
                                 </>
@@ -132,8 +135,8 @@ export default function Ringkasan({
 
                     <p className="fs-foot">
                         {isDemo
-                            ? 'Seluruh angka dan grafik pada layar ini dihitung dari data sintetis untuk demonstrasi, bukan hasil uji model.'
-                            : 'Saran dihasilkan model dan perlu ditinjau petugas; akurasi belum divalidasi pada data fasilitas ini.'}
+                            ? 'Ada data contoh di database: sebagian angka berasal dari data contoh, bukan data fasilitas.'
+                            : 'Saran dihasilkan model dan perlu ditinjau petugas; akurasi dapat diuji di layar Simulasi dampak.'}
                     </p>
                 </>
             )}

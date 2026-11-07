@@ -240,3 +240,28 @@ button.fs-btn { border: 0; cursor: pointer; font-family: inherit; }
     font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 0, 0, .15); min-height: 40px; }
 .fs-pwa button:focus-visible { outline: 3px solid #2f8f7d; outline-offset: 2px; }
 @media (display-mode: standalone) { .fs-top { padding-top: max(18px, env(safe-area-inset-top)); } }
+
+/* Modul stok, impor, pengaturan */
+.fs-flash { border-radius: 10px; padding: 10px 14px; font-size: 13.5px; margin: 0 0 16px; border: 1px solid; }
+.fs-flash--ok { background: var(--teal-bg); color: var(--teal); border-color: #b6dcd2; }
+.fs-flash--err { background: var(--red-bg); color: var(--red); border-color: #f3c3bd; }
+.fs-nav__group { font-size: 11px; font-weight: 600; letter-spacing: .05em; padding: 14px 10px 4px; opacity: .8; }
+.fs-nav--tight a { padding: 8px 10px; }
+.fs-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.fs-select { background: #fff; width: 100%; }
+.fs-field .fs-input, .fs-field .fs-select { width: 100%; }
+.fs-hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.fs-pager { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.fs-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.fs-toolbar .fs-input, .fs-toolbar .fs-select { width: auto; min-width: 150px; flex: 0 1 auto; }
+.fs-num { text-align: right; font-variant-numeric: tabular-nums; }
+.fs-link { color: var(--brand-dark); font-weight: 600; text-decoration: none; }
+.fs-link:hover { text-decoration: underline; }
+.fs-linkbtn { background: none; border: 0; color: var(--red); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0; }
+.fs-live { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.fs-live i { width: 8px; height: 8px; border-radius: 50%; background: #2f9e6e; display: inline-block; }
+.fs-live.is-off i { background: #b0b8b4; }
+.fs-code { background: var(--soft); border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 12.5px; overflow-x: auto; white-space: pre; }
+.fs-lines { display: grid; gap: 10px; }
+.fs-line { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+@media (max-width: 720px) { .fs-grid2, .fs-line { grid-template-columns: 1fr; } }

@@ -1,11 +1,13 @@
 import { Badge, Card, RiskPill, Tile, num } from '@/Components/fs/ui';
 import { fmtDay } from '@/Components/fs/WeatherPopup';
 import FarmaSightLayout from '@/Layouts/FarmaSightLayout';
-import { Head, Link } from '@inertiajs/react';
+import { useAutoRefresh } from '@/pwa/hooks';
+import { Head, Link, router } from '@inertiajs/react';
 
 const fmtTime = (iso) => new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
-export default function Cuaca({ facility, isDemo, affected = [], weatherUsed = false, bmkg = null }) {
+export default function Cuaca({ facility, isDemo, affected = [], weatherUsed = false, bmkg = null, locationSet = false }) {
+    useAutoRefresh(['bmkg', 'affected']);
     const b = bmkg ?? { connected: false, source: { name: 'BMKG', url: 'https://data.bmkg.go.id/prakiraan-cuaca/' } };
     const t = b.trigger;
     const active = b.connected && t && t.level !== 'none';
@@ -58,13 +60,13 @@ export default function Cuaca({ facility, isDemo, affected = [], weatherUsed = f
                         <>
                             <Badge tone="blue">Belum terkoneksi</Badge>
                             <p className="fs-text" style={{ marginTop: 10 }}>
-                                Layar ini belum menampilkan cuaca aktual. Atur <code>FARMASIGHT_BMKG_ADM4</code> di <code>.env</code> lalu
-                                jalankan <code>php artisan farmasight:fetch-bmkg</code>.
+                                Layar ini belum menampilkan cuaca aktual. {locationSet ? 'Menunggu pengambilan pertama dari BMKG; tekan “Perbarui sekarang”.' : 'Admin perlu mengisi kode wilayah (adm4) di menu Pengaturan.'}
                             </p>
                         </>
                     )}
                     <div className="fs-btns" style={{ marginTop: 6 }}>
                         <Link className="fs-btn" href={route('prediksi')}>Lihat obat terkait →</Link>
+                        {locationSet && <button type="button" className="fs-btn fs-btn--ghost" onClick={() => router.post(route('cuaca.perbarui'), {}, { preserveScroll: true })}>Perbarui sekarang</button>}
                     </div>
                     <p className="fs-attrib">
                         Sumber data: <a href={b.source.url} target="_blank" rel="noreferrer">BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)</a>
@@ -142,7 +144,7 @@ export default function Cuaca({ facility, isDemo, affected = [], weatherUsed = f
                 <Card>
                     <div className="fs-card__head">
                         <h2>Obat yang paling dipengaruhi cuaca historis</h2>
-                        {isDemo && <Badge tone="blue">Data sintetis</Badge>}
+                        {isDemo && <Badge tone="blue">Ada data contoh</Badge>}
                     </div>
                     <p className="fs-card__sub">
                         Pengaruh cuaca historis (lag 0–8 minggu) pada perkiraan 2 minggu ke depan menurut model. Terpisah dari prakiraan BMKG di atas.

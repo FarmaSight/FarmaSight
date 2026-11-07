@@ -1,0 +1,47 @@
+name: Deploy Farmasight ke InfinityFree
+
+on:
+  push:
+    branches:
+      - main # Akan jalan otomatis setiap kali ada push ke branch main
+
+jobs:
+  web-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2' # Sesuaikan dengan versi PHP di InfinityFree
+
+      - name: Install Composer Dependencies
+        run: composer install --optimize-autoloader --no-dev
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install NPM & Build React (Vite)
+        run: |
+          npm install
+          npm run build
+
+      - name: Copy .env.example to .env
+        run: cp .env.example .env
+
+      - name: Sync Files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.4
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /htdocs/ # Folder root publik di InfinityFree
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/tests/**

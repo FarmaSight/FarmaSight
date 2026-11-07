@@ -9,18 +9,19 @@ class RunBacktest extends Command
 {
     protected $signature = 'farmasight:run-backtest';
 
-    protected $description = 'Jalankan simulasi ulang AMC vs FarmaSight dan simpan hasilnya';
+    protected $description = 'Bandingkan FarmaSight dengan praktik AMC pada riwayat pemakaian (simulasi mundur)';
 
     public function handle(BacktestService $service): int
     {
         try {
             $run = $service->run();
         } catch (\Throwable $e) {
-            $this->error('Backtest gagal: '.$e->getMessage());
+            $this->error($e->getMessage());
 
             return self::FAILURE;
         }
-        $this->info("Backtest #{$run->id} tersimpan ({$run->result['test_weeks']} minggu uji).");
+        $r = $run->result;
+        $this->info("Backtest #{$run->id}: ".count($r['per_drug']).' obat diuji, '.count($r['skipped']).' dilewati (riwayat kurang dari '.\App\Forecast\Backtest::MIN_WEEKS.' minggu).');
 
         return self::SUCCESS;
     }

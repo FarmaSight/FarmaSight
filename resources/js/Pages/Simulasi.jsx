@@ -62,7 +62,7 @@ function MatchedCard({ m, isDemo }) {
                     </tbody>
                 </table>
                 <p className="fs-card__sub" style={{ marginTop: 12 }}>
-                    Satu dataset dan satu simulasi: angka dapat berubah pada data lain. {isDemo && 'Data sintetis: hanya menunjukkan mesin berjalan, bukan bukti manfaat di lapangan. '}
+                    Satu dataset dan satu simulasi: angka dapat berubah pada data lain. 
                     {m.note}
                 </p>
             </Card>
@@ -147,7 +147,7 @@ export default function Simulasi({
                     </div>
                     {hasRun && isDemo && (
                         <p className="fs-card__sub" style={{ marginTop: 12 }}>
-                            Data sintetis: hasil ini hanya menunjukkan mesin berjalan, bukan bukti manfaat di lapangan.
+                            Ada data contoh di database: hasil ini bisa memuat data contoh, bukan bukti manfaat di lapangan.
                         </p>
                     )}
                     {hasRun && (assumptions.length > 0 || skipped.length > 0) && (
@@ -163,7 +163,7 @@ export default function Simulasi({
 
                 <Card>
                     <h2 style={{ marginTop: 0 }}>Alur backtest</h2>
-                    <p className="fs-card__sub">Data historis 6–12 bulan • target 10–20 obat dalam prototyping</p>
+                    <p className="fs-card__sub">Memakai riwayat pemakaian fasilitas (obat dengan ≥ 36 minggu riwayat)</p>
                     <ol className="fs-steps">
                         <li><span className="fs-steps__no">1</span><div><b>Baseline</b><span className="fs-muted">Perhitungan AMC saat ini</span></div></li>
                         <li><span className="fs-steps__no">2</span><div><b>Prediksi</b><span className="fs-muted">Rentang kebutuhan dan risiko</span></div></li>
@@ -177,7 +177,7 @@ export default function Simulasi({
                 <h2>Target proposal ≠ hasil yang sudah terbukti</h2>
                 <p>Model, pengaruh cuaca, dan manfaat operasional harus diuji melalui backtest. Klaim hasil baru dibuat setelah validasi data representatif.</p>
             </section>
-            <p className="fs-foot">Rencana proposal: konsep memakai data sintetis/publik, lalu validasi dengan data mitra jika akses disetujui.</p>
+            <p className="fs-foot">Hasil satu simulasi pada riwayat satu fasilitas; ulangi saat data bertambah.</p>
         </FarmaSightLayout>
     );
 }

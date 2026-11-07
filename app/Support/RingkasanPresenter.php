@@ -9,7 +9,7 @@ namespace App\Support;
 final class RingkasanPresenter
 {
     /** @param callable(string): array $patternFor menerima kode obat, mengembalikan pemakaian mingguan lama→baru */
-    public static function make(array $result, callable $patternFor, bool $isDemo = true): array
+    public static function make(array $result, callable $patternFor, bool $isDemo = false, ?array $expiry = null): array
     {
         $summary = $result['summary'] ?? [];
         $byRisk = $summary['by_risk'] ?? [];
@@ -20,14 +20,12 @@ final class RingkasanPresenter
 
         $kpis = [
             ['key' => 'monitored', 'value' => self::pad($summary['total_drugs'] ?? count($ok)), 'label' => 'Obat dipantau',
-                'note' => $isDemo ? 'Inventaris demo' : 'Inventaris fasilitas', 'tone' => 'teal'],
+                'note' => $isDemo ? 'Termasuk data contoh' : 'Inventaris fasilitas', 'tone' => 'teal'],
             ['key' => 'high_risk', 'value' => self::pad($byRisk['tinggi'] ?? 0), 'label' => 'Risiko habis',
                 'note' => "Horizon {$horizon} hari", 'tone' => 'red'],
             ['key' => 'reorder', 'value' => self::pad($summary['reorder_suggestions'] ?? 0), 'label' => 'Saran pesan ulang',
                 'note' => 'Menunggu tinjauan petugas', 'tone' => 'orange'],
-            // Belum ada data batch/tanggal kedaluwarsa: tampilkan jujur, bukan angka karangan
-            ['key' => 'expiry', 'value' => '—', 'label' => 'Risiko kedaluwarsa',
-                'note' => 'Butuh data batch', 'tone' => 'blue'],
+            self::expiryKpi($expiry),
         ];
 
         $priority = ($top && in_array($top['risk'], ['tinggi', 'sedang'], true)) ? self::priority($top, $horizon) : null;
@@ -49,6 +47,19 @@ final class RingkasanPresenter
             'kpis' => $kpis, 'priority' => $priority, 'pattern' => $pattern, 'review' => $review,
             'horizonDays' => $horizon, 'needsData' => (int) ($byRisk['tinjau_data'] ?? 0),
         ];
+    }
+
+    /** KPI kedaluwarsa dari data batch. Tanpa tanggal kedaluwarsa terisi, tampil "—" (bukan angka karangan). */
+    private static function expiryKpi(?array $e): array
+    {
+        if (! $e || ! ($e['tracked'] ?? false)) {
+            return ['key' => 'expiry', 'value' => '—', 'label' => 'Risiko kedaluwarsa', 'note' => 'Isi tanggal kedaluwarsa saat terima stok', 'tone' => 'blue'];
+        }
+        $n = $e['expired'] + $e['soon'];
+
+        return ['key' => 'expiry', 'value' => self::pad($n), 'label' => 'Batch hampir kedaluwarsa',
+            'note' => $e['expired'] > 0 ? "{$e['expired']} sudah lewat • {$e['soon']} dalam {$e['warnDays']} hari" : "Dalam {$e['warnDays']} hari ke depan",
+            'tone' => $e['expired'] > 0 ? 'red' : 'blue'];
     }
 
     private static function pad(int|float $n): string

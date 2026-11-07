@@ -18,11 +18,12 @@ class WeeklyUsage extends Model
         return $this->belongsTo(Drug::class);
     }
 
-    /** Pemakaian mingguan terakhir (lama ke baru) untuk satu obat. */
+    /** Pemakaian mingguan terakhir (lama ke baru), tidak termasuk minggu berjalan yang belum lengkap. */
     public static function recentFor(string $drugCode, int $weeks): array
     {
         return static::query()
             ->whereHas('drug', fn ($q) => $q->where('code', $drugCode))
+            ->where('week_start', '<', now()->startOfWeek()->toDateString())
             ->orderByDesc('week_start')
             ->limit($weeks)
             ->pluck('demand')

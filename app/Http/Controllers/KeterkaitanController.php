@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AssociationRun;
 use App\Models\Drug;
-use App\Models\PredictionRun;
+use App\Services\AssociationService;
+use App\Services\PredictionService;
 use App\Support\KeterkaitanPresenter;
 use App\Support\Shell;
 use Inertia\Inertia;
@@ -12,17 +12,17 @@ use Inertia\Response;
 
 class KeterkaitanController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(AssociationService $associations, PredictionService $predictions): Response
     {
         $shell = Shell::props();
-        $assoc = AssociationRun::latest('id')->first();
+        $assoc = $associations->current();
         if (! $assoc) {
             return Inertia::render('Keterkaitan', $shell + ['hasData' => false]);
         }
 
         $drugs = Drug::all();
         $info = $drugs->mapWithKeys(fn ($d) => [$d->code => ['stock' => $d->stock_on_hand, 'unit' => $d->unit, 'risk' => null]])->all();
-        foreach (PredictionRun::latest('id')->first()?->result['predictions'] ?? [] as $p) {
+        foreach ($predictions->current()?->result['predictions'] ?? [] as $p) {
             if (isset($info[$p['drug_id']])) {
                 $info[$p['drug_id']]['risk'] = $p['risk'];
             }

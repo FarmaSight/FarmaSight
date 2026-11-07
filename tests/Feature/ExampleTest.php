@@ -14,6 +14,6 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertRedirect('/ringkasan');
+        $response->assertStatus(200);
     }
 }

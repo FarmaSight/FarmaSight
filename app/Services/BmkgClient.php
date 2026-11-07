@@ -10,7 +10,7 @@ class BmkgClient
     public function fetch(string $adm4): array
     {
         $res = Http::baseUrl(rtrim(config('farmasight.bmkg.base_url'), '/'))
-            ->withHeaders(['User-Agent' => 'FarmaSight/0.1 (+https://data.bmkg.go.id/prakiraan-cuaca/)'])
+            ->withHeaders(['User-Agent' => 'FarmaSight/1.0 (aplikasi stok farmasi)'])
             ->acceptJson()
             ->timeout(config('farmasight.bmkg.timeout'))
             ->retry(2, 500, throw: false)

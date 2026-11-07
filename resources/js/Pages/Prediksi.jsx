@@ -38,7 +38,7 @@ export default function Prediksi({ facility, isDemo, hasData, kpis = [], rows = 
 
             {!hasData ? (
                 <EmptyCard title="Belum ada hasil prediksi">
-                    Jalankan <code>php artisan farmasight:run-predictions</code> setelah data obat terisi.
+                    Prediksi dihitung otomatis setelah obat, stok, dan minimal 8 minggu riwayat pemakaian terisi.
                 </EmptyCard>
             ) : (
                 <>
@@ -63,14 +63,14 @@ export default function Prediksi({ facility, isDemo, hasData, kpis = [], rows = 
                     <Card>
                         <div className="fs-card__head">
                             <h2>Daftar prediksi kekosongan</h2>
-                            {isDemo && <Badge tone="blue">Data sintetis</Badge>}
+                            {isDemo && <Badge tone="blue">Ada data contoh</Badge>}
                         </div>
                         <div className="fs-tablewrap">
                             <table className="fs-table">
                                 <thead>
                                     <tr>
                                         <th scope="col">Nama obat</th>
-                                        <th scope="col">{isDemo ? 'Stok demo' : 'Stok'}</th>
+                                        <th scope="col">Stok</th>
                                         <th scope="col">Estimasi habis</th>
                                         <th scope="col">Peluang</th>
                                         <th scope="col">Risiko</th>

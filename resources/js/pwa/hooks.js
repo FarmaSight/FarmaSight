@@ -53,3 +53,21 @@ export async function clearLocalUserCaches() {
 }
 
 export const fmtCached = (iso) => (iso ? new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : null);
+
+/** Muat ulang data halaman secara berkala (hanya props tertentu) agar stok/prediksi/cuaca terkini tanpa muat ulang manual.
+ *  Berhenti saat tab tersembunyi atau offline; segera menyegarkan saat tab kembali aktif. */
+export function useAutoRefresh(only, ms = 60000) {
+    const online = useOnline();
+    const [lastAt, setLastAt] = useState(() => new Date());
+    useEffect(() => {
+        if (!online) return undefined;
+        const tick = () => {
+            if (document.visibilityState !== 'visible') return;
+            router.reload({ only, preserveScroll: true, preserveState: true, onSuccess: () => setLastAt(new Date()) });
+        };
+        const id = setInterval(tick, ms);
+        document.addEventListener('visibilitychange', tick);
+        return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+    }, [online, ms, JSON.stringify(only)]);
+    return { online, lastAt };
+}

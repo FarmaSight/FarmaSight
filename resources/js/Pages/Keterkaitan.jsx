@@ -11,7 +11,7 @@ export default function Keterkaitan({ facility, isDemo, hasData, rules = [], tot
 
             {!hasData ? (
                 <EmptyCard title="Belum ada aturan keterkaitan">
-                    Jalankan <code>php artisan farmasight:run-associations</code> setelah transaksi resep tersedia.
+                    Catat pemakaian per resep (menu Catat pemakaian) atau impor riwayat resep; aturan muncul otomatis.
                 </EmptyCard>
             ) : (
                 <>
@@ -19,10 +19,10 @@ export default function Keterkaitan({ facility, isDemo, hasData, rules = [], tot
                         <Card>
                             <div className="fs-card__head">
                                 <h2>Aturan asosiasi Apriori</h2>
-                                {isDemo && <Badge tone="blue">Data demo</Badge>}
+                                {isDemo && <Badge tone="blue">Ada data contoh</Badge>}
                             </div>
                             <p className="fs-card__sub">
-                                {isDemo ? 'Data transaksi sintetis' : 'Data transaksi resep anonim'} • {num(nTransactions)} transaksi • {totalRules} aturan ditemukan
+                                Data transaksi resep anonim • {num(nTransactions)} transaksi • {totalRules} aturan ditemukan
                             </p>
                             {rules.length === 0 && <p className="fs-text">Tidak ada aturan yang memenuhi ambang support dan confidence.</p>}
                             {rules.map((r) => (

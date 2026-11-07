@@ -8,5 +8,5 @@ class PrescriptionTransaction extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['items' => 'array'];
+    protected $casts = ['items' => 'array', 'occurred_on' => 'date'];
 }

@@ -9,21 +9,19 @@ class RunPredictions extends Command
 {
     protected $signature = 'farmasight:run-predictions';
 
-    protected $description = 'Kirim data stok ke layanan AI dan simpan hasil prediksi terbaru';
+    protected $description = 'Hitung ulang prediksi kekosongan dan saran pemesanan dari stok & pemakaian terkini';
 
     public function handle(PredictionService $service): int
     {
         try {
             $run = $service->run();
         } catch (\Throwable $e) {
-            $this->error('Prediksi gagal: '.$e->getMessage());
+            $this->error($e->getMessage());
 
             return self::FAILURE;
         }
-
-        $s = $run->result['summary'] ?? [];
-        $this->info("Prediksi #{$run->id} tersimpan: {$s['total_drugs']} obat, "
-            .($s['by_risk']['tinggi'] ?? 0).' berisiko tinggi, '.($s['reorder_suggestions'] ?? 0).' saran pesan ulang.');
+        $s = $run->result['summary'];
+        $this->info("Prediksi #{$run->id}: {$s['total_drugs']} obat • {$s['by_risk']['tinggi']} risiko tinggi • {$s['reorder_suggestions']} saran pesan ulang.");
 
         return self::SUCCESS;
     }

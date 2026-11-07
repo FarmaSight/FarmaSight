@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Drug;
 use App\Models\OrderDecision;
-use App\Models\PredictionRun;
+use App\Services\PredictionService;
+use App\Services\PurchaseOrderService;
 use App\Models\WeeklyUsage;
 use App\Support\PemesananPresenter;
 use App\Support\Shell;
@@ -17,10 +18,10 @@ use Inertia\Response;
 
 class PemesananController extends Controller
 {
-    public function show(Request $request): Response|RedirectResponse
+    public function show(Request $request, PredictionService $predictions): Response|RedirectResponse
     {
         $shell = Shell::props();
-        $run = PredictionRun::latest('id')->first();
+        $run = $predictions->current();
         $preds = $run?->result['predictions'] ?? [];
         if (! $preds) {
             return Inertia::render('Pemesanan', $shell + ['hasData' => false]);
@@ -52,10 +53,10 @@ class PemesananController extends Controller
     }
 
     /** Mencatat keputusan petugas. Sistem TIDAK memesan obat; ini hanya catatan keputusan. */
-    public function store(Request $request, string $code): RedirectResponse
+    public function store(Request $request, string $code, PredictionService $predictions, PurchaseOrderService $orders): RedirectResponse
     {
         $drug = Drug::where('code', $code)->firstOrFail();
-        $run = PredictionRun::latest('id')->firstOrFail();
+        $run = $predictions->current() ?? abort(404);
         $pred = collect($run->result['predictions'] ?? [])->firstWhere('drug_id', $code);
         abort_unless($pred && ($pred['status'] ?? '') === 'ok', 404);
 
@@ -63,6 +64,7 @@ class PemesananController extends Controller
             'action' => ['required', Rule::in(['approved', 'adjusted', 'dismissed'])],
             'final_quantity' => ['nullable', 'integer', 'min:0', 'max:10000000', 'required_if:action,adjusted'],
             'reason' => ['nullable', 'string', 'min:3', 'max:500', 'required_if:action,adjusted,dismissed'],
+            'record_order' => ['nullable', 'boolean'],
         ], [
             'final_quantity.required_if' => 'Isi jumlah pesan yang baru.',
             'final_quantity.integer' => 'Jumlah harus berupa bilangan bulat.',
@@ -85,12 +87,20 @@ class PemesananController extends Controller
             ]);
         }
 
-        OrderDecision::create([
+        $decision = OrderDecision::create([
             'prediction_run_id' => $run->id, 'drug_id' => $drug->id, 'user_id' => $request->user()->id,
             'action' => $data['action'], 'suggested_quantity' => $suggested, 'final_quantity' => $final,
             'reason' => $data['reason'] ?? null,
         ]);
 
-        return redirect()->route('pemesanan', ['obat' => $code]);
+        // Opsional: catat sebagai pesanan berjalan agar prediksi memperhitungkan barang yang akan tiba.
+        // Ini hanya pencatatan; petugas tetap memesan ke pemasok di luar aplikasi.
+        if ($request->boolean('record_order') && $final !== null && $final > 0) {
+            $orders->create($drug, $final, now()->toDateString(), null, null, 'Dari keputusan #'.$decision->id, $request->user(), $decision->id);
+
+            return redirect()->route('pesanan.index')->with('success', 'Keputusan dan pesanan tercatat. Catat penerimaan barang di sini saat tiba.');
+        }
+
+        return redirect()->route('pemesanan', ['obat' => $code])->with('success', 'Keputusan tercatat.');
     }
 }

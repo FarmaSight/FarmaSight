@@ -12,13 +12,14 @@ function DecisionPanel({ drug, suggestion }) {
     // Keputusan atas data usang atau tanpa koneksi tidak boleh dicatat: stok bisa sudah berubah.
     const blocked = !online || stale;
     const [mode, setMode] = useState('idle'); // idle | adjust | dismiss
-    const form = useForm({ action: '', final_quantity: '', reason: '' });
+    const form = useForm({ action: '', final_quantity: '', reason: '', record_order: true });
 
     const send = (action) => {
         form.transform((d) => ({
             action,
             final_quantity: action === 'adjusted' ? d.final_quantity : null,
             reason: action === 'approved' ? null : d.reason,
+            record_order: action !== 'dismissed' && d.record_order,
         }));
         form.post(route('pemesanan.keputusan', drug.drugId), {
             preserveScroll: true,
@@ -29,6 +30,12 @@ function DecisionPanel({ drug, suggestion }) {
 
     return (
         <>
+            {mode !== 'dismiss' && (
+                <label style={{ display: 'block', fontSize: 13, margin: '10px 0 0' }}>
+                    <input type="checkbox" checked={form.data.record_order} onChange={(e) => form.setData('record_order', e.target.checked)} />{' '}
+                    Catat juga sebagai pesanan berjalan <span className="fs-muted">(aplikasi tidak memesan ke pemasok)</span>
+                </label>
+            )}
             {mode === 'idle' && (
                 <div className="fs-btns">
                     <button type="button" className="fs-btn" disabled={blocked || form.processing || !suggestion.shouldReorder}
@@ -86,7 +93,7 @@ export default function Pemesanan({
 
             {!hasData ? (
                 <EmptyCard title="Belum ada hasil prediksi">
-                    Jalankan <code>php artisan farmasight:run-predictions</code> setelah data obat terisi.
+                    Prediksi dihitung otomatis setelah obat, stok, dan minimal 8 minggu riwayat pemakaian terisi.
                 </EmptyCard>
             ) : (
                 <>
@@ -135,7 +142,7 @@ export default function Pemesanan({
                                     <p className="fs-text" style={{ marginBottom: 2 }}>Peluang obat habis</p>
                                     <div className="fs-fact" style={{ marginTop: 0 }}>{suggestion.probability}% dalam {suggestion.horizonDays} hari</div>
                                     <p className="fs-text">Perkiraan stok habis: {suggestion.daysText}</p>
-                                    {isDemo && <Badge tone="orange">Data sintetis</Badge>}
+                                    
                                     <dl className="fs-dl" style={{ marginTop: 14 }}>
                                         <dt>Titik pesan ulang</dt><dd>{num(suggestion.reorderPoint)} {drug.unit}</dd>
                                         <dt>Stok pengaman</dt><dd>{num(suggestion.safetyStock)} {drug.unit}</dd>
@@ -175,8 +182,7 @@ export default function Pemesanan({
                                 <hr className="fs-rule" />
                                 <p className="fs-card__sub" style={{ margin: 0 }}>
                                     Keputusan akhir tetap di petugas farmasi.
-                                    {isDemo ? ' Angka pada layar ini dihitung dari data sintetis, bukan hasil prediksi tervalidasi.'
-                                        : ' Akurasi model belum divalidasi pada data fasilitas ini.'}
+                                    {' Akurasi model dapat diuji pada layar Simulasi dampak.'}
                                 </p>
                             </Card>
                         </>
