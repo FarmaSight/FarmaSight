@@ -1,9 +1,9 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Hash;
-use app\Models\User;
 
 Route::get('/bikin-admin-rahasia', function () {
     if (User::where('email', 'lepi@gmail.com')->exists()) {
