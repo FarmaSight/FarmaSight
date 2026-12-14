@@ -1,10 +1,19 @@
 # FarmaSight
 
-Aplikasi Laravel (Inertia + React, PWA) untuk memantau stok obat di fasilitas kesehatan: mencatat stok dan pemakaian,
-memprediksi obat yang akan habis, menyarankan jumlah pesan, memberi peringatan cuaca dari BMKG, dan memperingatkan kedaluwarsa.
-**Tidak ada identitas pasien.** Aplikasi **tidak memesan obat**; ia hanya memberi saran dan mencatat keputusan petugas.
+FarmaSight membantu petugas farmasi melihat obat yang berisiko habis, meninjau riwayat pemakaian, dan menentukan jumlah yang perlu dipesan.
 
-## Apa yang ada
+**[Coba demo langsung](https://farmasight-demo.vercel.app/)** · [Lihat studi kasus](https://ibrakhalid.dev/projects/farmasight/)
+
+Demo langsung membuka **Ringkasan stok** sebagai petugas. Kamu bisa mencoba alur berikut tanpa membuat akun.
+
+1. Buka **Prediksi obat** untuk melihat perkiraan kebutuhan dan risiko kehabisan stok.
+2. Pilih **Saran pemesanan**. Tinjau jumlah yang disarankan, lalu pilih **Abaikan**, isi alasan contoh, dan klik **Simpan keputusan**. Hasilnya muncul di **Catatan keputusan**.
+3. Buka **Simulasi dampak** untuk membandingkan hasil perhitungan dengan metode rata-rata pemakaian bulanan (AMC).
+4. Pilih **Ulangi demo** di bagian bawah menu untuk kembali ke data awal.
+
+Demo menggunakan 12 obat, 78 minggu riwayat pemakaian, dan 1.500 resep sintetis. Gunakan data contoh saja. Perubahan berlaku sementara untuk sesi pengunjung dan dapat hilang saat server berganti. Keputusan yang dicatat tidak mengirim pesanan ke pemasok. Akses admin, integrasi API, pemasangan PWA, dan pengaturan lokasi BMKG tersedia pada instalasi mandiri.
+
+## Fitur aplikasi
 
 | Modul | Fungsi |
 |---|---|
@@ -18,21 +27,51 @@ memprediksi obat yang akan habis, menyarankan jumlah pesan, memberi peringatan c
 
 Layar Ringkasan, Daftar obat, dan Cuaca menyegarkan diri tiap menit (berhenti saat tab tersembunyi/offline).
 
-## Pasang
+## Menjalankan aplikasi di komputer sendiri
 
-Syarat: PHP 8.2+ (mysql, mbstring, xml, curl, zip), Composer, Node 18+, akses ke packagist.org dan npm.
+Gunakan PHP 8.5 dengan ekstensi PDO SQLite, mbstring, XML, cURL dan ZIP, Composer 2, serta Node.js 24 dan npm. Versi demo memakai Laravel 13, Inertia, dan React. Mesin prediksi PHP di `app/Forecast` berjalan tanpa layanan Python. [FarmaSightAI](https://github.com/FarmaSight/FarmaSightAI) berisi layanan eksperimen terpisah.
+
+Langkah berikut menggunakan branch `demo/vercel` yang mendukung SQLite. Jalankan dari folder baru dengan akun GitHub yang memiliki akses ke repo.
 
 ```bash
-./install.sh ../farmasight-app      # membuat Laravel + Breeze, menyalin berkas ini, build, migrasi
-cd ../farmasight-app
-php artisan farmasight:make-admin email@anda.id --name="Nama Anda"
-php artisan serve                   # http://127.0.0.1:8000
+git clone --branch demo/vercel https://github.com/FarmaSight/FarmaSight.git
+cd FarmaSight
+composer install
+npm ci --legacy-peer-deps
+php -r "copy('.env.example', '.env'); touch('database/database.sqlite');"
+php artisan key:generate
 ```
-`install.sh` juga mengaktifkan rute API, mematikan pendaftaran mandiri (akun dibuat admin), dan mengatur zona waktu Asia/Jakarta
-(ubah `APP_TIMEZONE` di `.env` bila perlu: tanggal “hari ini” mengikutinya). Database bawaan mysql; untuk MySQL/PostgreSQL ubah `.env` lalu `php artisan migrate`.
 
-**Mencoba dulu dengan data contoh:** `php artisan farmasight:seed-demo` (12 obat, 78 minggu riwayat, 1.500 resep; ditandai “Data contoh”).
-Hapus sebelum memakai data asli: `php artisan farmasight:clear-demo`.
+Di `.env`, atur nilai berikut. Biarkan `DB_DATABASE` dikomentari agar Laravel memakai file `database/database.sqlite`.
+
+```dotenv
+APP_NAME=FarmaSight
+APP_URL=http://127.0.0.1:8000
+DB_CONNECTION=sqlite
+```
+
+Siapkan data dan buat akun lokal. Saat diminta, masukkan kata sandi pilihanmu dengan minimal delapan karakter.
+
+```bash
+php artisan migrate
+php artisan farmasight:seed-demo
+php artisan farmasight:run-associations
+php artisan farmasight:run-backtest
+php artisan farmasight:make-admin admin@example.test
+npm run build
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Buka [halaman masuk lokal](http://127.0.0.1:8000/login) dengan `admin@example.test` dan kata sandi tadi. Untuk sesi berikutnya, cukup jalankan kembali perintah `php artisan serve`. Seed hanya dijalankan sekali pada database kosong.
+
+Mode demo publik aktif khusus lewat entry point paket Vercel. Server lokal menggunakan autentikasi biasa. Gunakan database terpisah untuk data operasional.
+
+<details>
+<summary>Memperbarui demo Vercel (pemilik proyek)</summary>
+
+Gunakan checkout bersih branch `demo/vercel` setelah instalasi dependency dan build frontend. Jalankan `php scripts/package-demo.php` untuk membuat folder `.vercel-package` baru berisi aset, kode runtime, dan database sintetis. Simpan `APP_KEY` sebagai secret pada project Vercel. Dari folder `.vercel-package`, jalankan `vercel deploy --prod --project farmasight-demo`. Setiap build membuat data awal baru. Folder paket lama harus dipindahkan sebelum membangun ulang.
+
+</details>
 
 ## Alur pemakaian pertama kali (data asli)
 
