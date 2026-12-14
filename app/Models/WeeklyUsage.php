@@ -9,6 +9,9 @@ class WeeklyUsage extends Model
 {
     public $timestamps = false;
 
+    // SQLite membandingkan tanggal sebagai teks pada kunci unik (drug_id, week_start).
+    protected $dateFormat = 'Y-m-d';
+
     protected $guarded = [];
 
     protected $casts = ['week_start' => 'date', 'demand' => 'float', 'stockout_days' => 'integer'];

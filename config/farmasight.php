@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'public_demo' => defined('FARMASIGHT_PUBLIC_DEMO'),
     // Nilai awal. Sebagian besar dapat diubah dari layar Pengaturan (disimpan di database dan menimpa nilai ini).
     'facility_name' => env('FARMASIGHT_FACILITY', 'Fasilitas Kesehatan'),
     'horizon_days' => (int) env('FARMASIGHT_HORIZON_DAYS', 14),

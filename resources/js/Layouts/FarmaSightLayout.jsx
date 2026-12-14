@@ -30,7 +30,7 @@ const GROUPS = [
 ];
 
 export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isDemo = false, children }) {
-    const { auth, flash, isAdmin } = usePage().props;
+    const { auth, flash, isAdmin, publicDemo } = usePage().props;
     const [open, setOpen] = useState(false);
     const [msg, setMsg] = useState(null);
 
@@ -81,7 +81,13 @@ export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isD
                 <div className="fs-side__foot">
                     {isDemo && <span className="fs-pill">DATA CONTOH</span>}
                     <div>Tanpa identitas pasien</div>
-                    {auth?.user && (
+                    {publicDemo && (
+                        <div className="fs-user">
+                            <span>Petugas demo</span>
+                            <button type="button" onClick={() => router.post(route('demo.reset'))}>Ulangi demo</button>
+                        </div>
+                    )}
+                    {!publicDemo && auth?.user && (
                         <div className="fs-user">
                             <Link href={route('profile.edit')} style={{ color: '#fff', textDecoration: 'none' }}>{auth.user.name}</Link>
                             <button type="button" onClick={async () => { await clearLocalUserCaches(); router.post(route('logout')); }}>Keluar</button>
@@ -98,7 +104,8 @@ export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isD
                     </button>
                     <div style={{ flex: 1 }}>
                         <div className="fs-top__name">{facility}</div>
-                        {isDemo && <div className="fs-top__sub">Berisi data contoh • hapus dengan <code>php artisan farmasight:clear-demo</code> sebelum memakai data asli</div>}
+                        {publicDemo && <div className="fs-top__sub">Perubahan bersifat sementara. Gunakan data contoh saja.</div>}
+                        {!publicDemo && isDemo && <div className="fs-top__sub">Berisi data contoh • hapus dengan <code>php artisan farmasight:clear-demo</code> sebelum memakai data asli</div>}
                     </div>
                     {isDemo && <Badge tone="orange">Data contoh</Badge>}
                 </header>
@@ -108,7 +115,7 @@ export default function FarmaSightLayout({ facility = 'Fasilitas kesehatan', isD
                     {children}
                 </main>
             </div>
-            <PwaManager />
+            {!publicDemo && <PwaManager />}
         </div>
     );
 }

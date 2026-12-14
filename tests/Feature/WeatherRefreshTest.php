@@ -6,6 +6,7 @@ use App\Models\WeatherForecast;
 use App\Services\WeatherService;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -48,15 +49,19 @@ class WeatherRefreshTest extends TestCase
 
     public function test_failed_fetch_keeps_old_data(): void
     {
-        $this->fake();
+        $sample = json_decode(file_get_contents(__DIR__.'/../Fixtures/bmkg_sample.json'), true);
+        Http::fake(['api.bmkg.go.id/*' => Http::sequence()->push($sample)->pushStatus(500)->pushStatus(500)]);
         Settings::set('bmkg_adm4', '31.71.01.1001');
-        app(WeatherService::class)->refresh();
-        Http::fake(['api.bmkg.go.id/*' => Http::response([], 500)]);
+        $service = app(WeatherService::class);
+        $original = $service->refresh();
+
         try {
-            app(WeatherService::class)->refresh();
-            $this->fail('seharusnya gagal');
-        } catch (\Throwable) {
+            $service->refresh();
+            $this->fail('Permintaan BMKG seharusnya gagal.');
+        } catch (RequestException $exception) {
+            $this->assertSame(500, $exception->response->status());
         }
-        $this->assertSame(1, WeatherForecast::count());
+        $this->assertDatabaseCount('weather_forecasts', 1);
+        $this->assertTrue($original->is(WeatherForecast::sole()));
     }
 }

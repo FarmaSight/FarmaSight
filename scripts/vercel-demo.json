@@ -1,0 +1,30 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": null,
+    "outputDirectory": "public",
+    "functions": {
+        "api/index.php": { "runtime": "vercel-php@0.9.0" }
+    },
+    "routes": [
+        { "src": "/(database|app|config|bootstrap|vendor|storage|resources|routes)/(.*)", "status": 404 },
+        { "handle": "filesystem" },
+        { "src": "/(.*)", "dest": "/api/index.php" }
+    ],
+    "env": {
+        "APP_NAME": "FarmaSight",
+        "APP_ENV": "production",
+        "APP_URL": "https://farmasight-demo.vercel.app",
+        "APP_DEBUG": "false",
+        "APP_PACKAGES_CACHE": "/tmp/packages.php",
+        "APP_SERVICES_CACHE": "/tmp/services.php",
+        "VIEW_COMPILED_PATH": "/tmp",
+        "DB_CONNECTION": "sqlite",
+        "CACHE_STORE": "array",
+        "LOG_CHANNEL": "stderr",
+        "QUEUE_CONNECTION": "sync",
+        "SESSION_DRIVER": "cookie",
+        "SESSION_SECURE_COOKIE": "true",
+        "SESSION_LIFETIME": "30",
+        "FARMASIGHT_FACILITY": "FarmaSight Demo"
+    }
+}

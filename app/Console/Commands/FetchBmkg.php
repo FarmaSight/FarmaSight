@@ -21,8 +21,9 @@ class FetchBmkg extends Command
             return self::FAILURE;
         }
         $loc = $f->summary['location'];
+        $days = $f->summary['days'];
         $this->info("Prakiraan tersimpan untuk {$loc['desa']}, {$loc['kecamatan']}, {$loc['kotkab']} ".
-            "({$f->summary['days'][0]['date']} s.d. ".end($f->summary['days'])['date'].'). Sinyal: '.$f->trigger_level.'.');
+            "({$f->summary['days'][0]['date']} s.d. ".end($days)['date'].'). Sinyal: '.$f->trigger_level.'.');
         $this->line('Sumber: BMKG (https://data.bmkg.go.id/prakiraan-cuaca/)');
 
         return self::SUCCESS;

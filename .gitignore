@@ -26,6 +26,10 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
+/database/*.sqlite
+/database/*.sqlite-*
+/.vercel
+/.vercel-package
 /public/sw.js
 /public/sw.mjs
 /public/workbox-*.js

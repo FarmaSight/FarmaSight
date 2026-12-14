@@ -17,7 +17,7 @@ class ScreensTest extends TestCase
     private function seedRun(): User
     {
         $result = json_decode(file_get_contents(base_path('tests/Fixtures/predictions.json')), true);
-        PredictionRun::create(['horizon_days' => 14, 'drug_count' => 15, 'result' => $result]);
+        PredictionRun::create(['horizon_days' => 14, 'drug_count' => 15, 'result' => $result, 'data_version' => 1]);
         Drug::create(['code' => 'paracetamol-500', 'name' => 'Parasetamol 500 mg', 'unit' => 'tablet',
             'stock_on_hand' => 572, 'pack_size' => 100]);
 
